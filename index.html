@@ -17,6 +17,10 @@ header.top .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding
 .brand{font-weight:900;letter-spacing:-.02em;font-size:17px}
 .brand span{color:var(--mut);font-weight:700;font-size:12px;margin-left:6px}
 .spacer{flex:1}
+a.lang{font-size:12.5px;font-weight:800;color:var(--acc2);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 10px;white-space:nowrap}
+a.lang:hover{border-color:var(--acc)}
+.langfoot{text-align:center;font-size:12.5px;margin:6px 0 0;padding:4px 0 8px}
+.langfoot a{color:var(--acc2);font-weight:800;text-decoration:none}
 button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);
   border-radius:10px;padding:9px 13px;font-weight:800;font-size:13px}
 button.primary{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -108,6 +112,7 @@ textarea{min-height:74px;resize:vertical}
   <div class="wrap">
     <div class="brand">현장로그<span>FieldLog</span></div>
     <div class="spacer"></div>
+    <!--DEMO-ONLY--><a class="lang" href="en/" hreflang="en">English</a><!--/DEMO-ONLY-->
     <div class="tabs" id="tabs">
       <button data-view="write" class="on">작업일지 작성</button>
       <button data-view="list">저장된 일지 <b id="cntBadge">0</b></button>
@@ -183,6 +188,7 @@ textarea{min-height:74px;resize:vertical}
       <p class="hint">일지를 누르면 이어서 수정합니다. 인쇄/PDF는 연 뒤에 상단 버튼을 누르세요.</p>
     </div>
   </section>
+  <!--DEMO-ONLY--><p class="langfoot"><a href="en/" hreflang="en">English version → FieldLog (EN)</a></p><!--/DEMO-ONLY-->
 </main>
 
 <div id="printDoc"></div>
