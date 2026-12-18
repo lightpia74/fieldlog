@@ -52,10 +52,19 @@ textarea{min-height:74px;resize:vertical}
 .tabs{display:flex;gap:6px;margin:10px 0 0}
 .tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .hint{font-size:12px;color:var(--mut);margin-top:8px}
+.hero{margin:4px 0 12px}
+.hero h1{font-size:21px;line-height:1.3;letter-spacing:-.02em;margin:0 0 6px}
+.hero p{margin:0 0 10px;font-size:13.5px;color:#334155;line-height:1.6;max-width:780px}
+.hero p b{color:var(--ink)}
+.hero-actions{display:flex;gap:8px;flex-wrap:wrap}
+.hero .primary{background:var(--acc);border-color:var(--acc);color:#fff}
+@media(max-width:640px){.hero h1{font-size:18px}}
 .demobar[hidden]{display:none !important}
 .demobar{position:fixed;left:0;right:0;bottom:0;background:#0f172a;color:#fff;padding:10px 14px;font-size:12.5px;
   display:flex;gap:10px;align-items:center;z-index:40}
 .demobar b{color:#5eead4}
+.demobar a.demo-cta{color:#5eead4;font-weight:800;text-decoration:none;background:rgba(94,234,212,.12);border:1px solid rgba(94,234,212,.45);border-radius:8px;padding:5px 10px;white-space:nowrap}
+.demobar .spacer{flex:1}
 .toast{position:fixed;left:50%;bottom:60px;transform:translate(-50%,16px);background:#0f172a;color:#fff;
   padding:10px 16px;border-radius:999px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.2s;z-index:60}
 .toast.on{opacity:1;transform:translate(-50%,0)}
@@ -64,7 +73,7 @@ textarea{min-height:74px;resize:vertical}
 #printDoc{display:none}
 @media print{
   body{background:#fff}
-  header.top,.app,.toast,.demobar{display:none !important}
+  header.top,.app,.toast,.demobar,#notify{display:none !important}
   #printDoc{display:block}
   @page{size:A4;margin:14mm 12mm}
   .pg{page-break-after:always}
@@ -109,6 +118,13 @@ textarea{min-height:74px;resize:vertical}
 
 <main class="app wrap" id="app">
   <section id="viewWrite">
+    <section class="hero" id="hero">
+      <h1>현장 사진 몇 장이면, 작업일지 A4 PDF</h1>
+      <p>현장에서 찍은 사진을 넣고 <b>위치·상태·조치</b>를 한 줄 적으면 사진과 캡션이 정리된 <b>A4 작업일지</b>로 인쇄·PDF 저장됩니다. 처음이면 아래 <b>예시로 채워 보기</b>를 눌러 결과를 먼저 확인해 보세요. 사진은 서버로 나가지 않습니다.</p>
+      <div class="hero-actions">
+        <button class="primary" id="btnSample" type="button">예시로 채워 보기 (사진 2장)</button>
+      </div>
+    </section>
     <div class="card">
       <h2>1. 현장 정보</h2>
       <div class="grid3">
@@ -171,12 +187,16 @@ textarea{min-height:74px;resize:vertical}
 
 <div id="printDoc"></div>
 <div class="toast" id="toast"></div>
-<div class="demobar" id="demoBar" hidden><b>체험판</b> 사진은 2장까지, 인쇄물에 워터마크가 들어갑니다.</div>
+<!--DEMO-ONLY-->
+<div class="demobar" id="demoBar" hidden><b>체험판</b> 사진은 2장까지, 인쇄물에 워터마크가 들어갑니다.<span class="spacer"></span><a class="demo-cta" href="#notify">정식판 혜택 보기 →</a></div>
+<!--/DEMO-ONLY-->
 
 <script>
 (function () {
   var DEMO = true;
   var MAX_PH = DEMO ? 2 : 60;
+  var MAX_PH_MSG = "체험판은 사진 2장까지입니다";
+  var WM_HTML = '<div class="wm">체험판</div>';
   var KEY = "fieldlog_v1";
   var db = { sheets: [], cur: null };
   var cur = null;
@@ -251,7 +271,7 @@ textarea{min-height:74px;resize:vertical}
     var list = Array.prototype.slice.call(files || []).filter(function (f) { return /^image\//.test(f.type); });
     if (!list.length) return;
     var room = MAX_PH - photos.length;
-    if (room <= 0) { toast(DEMO ? "체험판은 사진 2장까지입니다" : "사진이 너무 많습니다"); return; }
+    if (room <= 0) { toast(MAX_PH_MSG); return; }
     list = list.slice(0, room);
     var done = 0;
     list.forEach(function (f) {
@@ -452,7 +472,7 @@ textarea{min-height:74px;resize:vertical}
       body += '</div>';
       pages.push(body);
     });
-    $("#printDoc").innerHTML = (DEMO ? '<div class="wm">체험판</div>' : '') + pages.join('');
+    $("#printDoc").innerHTML = WM_HTML + pages.join('');
   }
   $("#btnPrint").addEventListener("click", function () {
     buildPrint();
@@ -460,17 +480,70 @@ textarea{min-height:74px;resize:vertical}
   });
   window.addEventListener("beforeprint", buildPrint);
 
+  /* ---- 예시 일지 (3초 체험) ---- */
+  function samplePhoto(kind) {
+    var cv = document.createElement("canvas");
+    cv.width = 800; cv.height = 600;
+    var g = cv.getContext("2d");
+    if (kind === 0) {
+      /* 지하주차장: 어두운 천장과 기둥, LED 등 3개 */
+      var gr = g.createLinearGradient(0, 0, 0, 600);
+      gr.addColorStop(0, "#18202e"); gr.addColorStop(0.62, "#334155"); gr.addColorStop(1, "#1e293b");
+      g.fillStyle = gr; g.fillRect(0, 0, 800, 600);
+      g.fillStyle = "#475569";
+      g.fillRect(70, 250, 46, 350); g.fillRect(684, 250, 46, 350);
+      g.fillStyle = "#0f172a"; g.fillRect(0, 520, 800, 80);
+      g.fillStyle = "#fef9c3";
+      [200, 400, 600].forEach(function (x) { g.fillRect(x - 46, 118, 92, 16); });
+      g.fillStyle = "rgba(254,249,195,.18)";
+      [200, 400, 600].forEach(function (x) { g.beginPath(); g.moveTo(x - 46, 134); g.lineTo(x + 46, 134); g.lineTo(x + 120, 520); g.lineTo(x - 120, 520); g.closePath(); g.fill(); });
+      g.strokeStyle = "#64748b"; g.lineWidth = 4;
+      for (var i = 0; i < 3; i++) { g.strokeRect(150 + i * 190, 478, 120, 44); }
+    } else {
+      /* 분전함: 회백색 벽과 차단기 박스 */
+      g.fillStyle = "#cbd5e1"; g.fillRect(0, 0, 800, 600);
+      g.fillStyle = "#94a3b8"; g.fillRect(0, 470, 800, 130);
+      g.fillStyle = "#e2e8f0"; g.fillRect(230, 110, 340, 380);
+      g.strokeStyle = "#475569"; g.lineWidth = 6; g.strokeRect(230, 110, 340, 380);
+      g.fillStyle = "#334155";
+      for (var r = 0; r < 3; r++) for (var c = 0; c < 4; c++) g.fillRect(262 + c * 72, 150 + r * 100, 52, 66);
+      g.fillStyle = "#22c55e"; g.fillRect(262, 430, 16, 16);
+      g.fillStyle = "#0f766e"; g.fillRect(500, 250, 44, 80);
+    }
+    return cv.toDataURL("image/jpeg", 0.82);
+  }
+  function loadSample() {
+    newSheet();
+    cur.site = "○○아파트 101동 지하주차장";
+    cur.date = today();
+    cur.who = "김기사";
+    cur.kind = "시공";
+    cur.addr = "서울 ○○구 ○○로 12 (인쇄 비노출)";
+    cur.work = "지하주차장 LED 등 12개 교체, 누전 차단기 점검";
+    cur.note = "2개는 배선 노후로 다음 방문 시 교체 필요. 관리사무소 요청: 등 교체 후 사진 전달.";
+    photos = [
+      { id: uid(), src: samplePhoto(0), tag: "101동 주차장", cap: "기존 등 12개 → LED 12개 교체" },
+      { id: uid(), src: samplePhoto(1), tag: "분전함", cap: "누전 차단기 점검 · 이상 없음" }
+    ];
+    cur.photos = photos;
+    fillForm(); renderPhotos(); commit(); saveNow();
+    toast("예시 일지를 채웠습니다 — 인쇄 / PDF로 결과를 확인하세요");
+  }
+
   /* ---- 시작 ---- */
   load();
   if (!cur) newSheet();
   fillForm(); renderPhotos(); renderList();
-  if (DEMO) { $("#demoBar").hidden = false; }
+  var demoBarEl = $("#demoBar");
+  if (DEMO && demoBarEl) { demoBarEl.hidden = false; }
+  $("#btnSample").addEventListener("click", loadSample);
   window.__FL__ = {
     get db() { return db; },
     get photos() { return photos; },
     buildPrint: buildPrint,
     addFiles: addFiles,
     saveNow: saveNow,
+    loadSample: loadSample,
     newSheet: function () { newSheet(); fillForm(); photos = cur.photos; renderPhotos(); commit(); },
     demo: DEMO
   };
@@ -479,10 +552,10 @@ textarea{min-height:74px;resize:vertical}
 
 
 <!--TB-WAITLIST-->
-<section style="max-width:1060px;margin:18px auto 0;padding:0 12px 44px;font-family:inherit">
+<section id="notify" style="max-width:1060px;margin:18px auto 0;padding:0 12px 44px;font-family:inherit">
   <div style="border:1px solid #d9e3ee;border-radius:14px;background:#f7fafd;padding:14px 16px">
-    <h2 style="font-size:15px;margin:0 0 6px">정식판 출시 알림 신청</h2>
-    <p style="font-size:12.5px;color:#51637a;line-height:1.6;margin:0 0 8px">정식판은 판매 채널 등록 후 공개됩니다. 이메일을 남겨 주시면 공개 당일에 알려 드립니다. 입력한 이메일만 전송되고, 이 도구에 넣은 자료는 전송되지 않습니다.</p>
+    <h2 style="font-size:15px;margin:0 0 6px;color:#0f172a">정식판 출시 알림 신청</h2>
+    <p style="font-size:12.5px;color:#51637a;line-height:1.6;margin:0 0 8px"><b>체험판</b>은 사진 2장·인쇄물 워터마크까지입니다. <b>정식판(12,000원 · 1회 결제)</b>은 사진 60장까지, 워터마크 없이, 일지 수 제한 없이 씁니다. 정식판은 판매 채널 등록 후 공개됩니다. 이메일을 남겨 주시면 공개 당일에 알려 드립니다. 입력한 이메일만 전송되고, 이 도구에 넣은 자료는 전송되지 않습니다.</p>
     <form action="https://docs.google.com/forms/d/e/1FAIpQLSfe7_yPEbS0BcstMWW1rj_3cm5A-BcM7YhglV_HrN8o5bDCvA/formResponse" method="POST" target="_blank" rel="noopener" style="display:flex;gap:8px;flex-wrap:wrap">
       <label for="tbWlEmail" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">알림 받을 이메일</label>
       <input id="tbWlEmail" type="email" name="entry.1834814202" required placeholder="알림 받을 이메일" autocomplete="email" style="flex:1 1 200px;min-width:0;font:inherit;font-size:14px;padding:9px 10px;border:1px solid #c2d0dd;border-radius:9px;background:#fff">
