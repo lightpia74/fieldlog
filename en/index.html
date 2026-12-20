@@ -279,15 +279,10 @@ footer.foot a{color:var(--ink2, #334155)}
 </section>
 
 <section class="sec no-print" id="notify" aria-labelledby="notifyTitle">
-  <div class="wl">
-    <h3 id="notifyTitle">Get FieldLog Pro when it opens</h3>
-    <p><b>Free preview</b> takes 2 photos per report with a watermark. <b>Pro ($19 one-time)</b> takes up to 60 photos per report, with no watermark and unlimited saved reports. Enter your email and we’ll notify you the day it opens. Only this email goes to the early-access list (Google Forms); photos and report data are never sent.</p>
-    <form id="wlForm" action="https://docs.google.com/forms/d/e/1FAIpQLSd7KL8uAv3cC-sCKp6n5FSQ2YqeTGqzaUzuCtLmP-znwBSkGg/formResponse" method="POST" target="wlSink" novalidate>
-      <label class="sr" for="wlEmail">Email address</label>
-      <input id="wlEmail" type="email" name="entry.250707843" required placeholder="you@company.com" autocomplete="email">
-      <button class="primary" type="submit">Join early access</button>
-    </form>
-    <p class="ok" id="wlOk" role="status">You’re on the early-access list — we’ll email you when FieldLog Pro opens.</p>
+  <div style="border:1px solid #d9e3ee;border-radius:14px;background:#f7fafd;padding:16px;font-family:inherit;color:#0f172a">
+    <h3 style="font-size:16px;margin:0 0 6px">Get the full version — ₩9,900</h3>
+    <p style="font-size:13px;color:#475569;line-height:1.6;margin:0 0 12px">The full version is available now. <b>Runs right in your browser — no install · One-time payment, yours for life</b> — removes every trial limit and the watermark. The checkout page is in Korean.</p>
+    <p style="margin:0"><a class="btn" href="https://ctee.kr/item/store/130096" target="_blank" rel="noopener" style="display:inline-block;min-height:44px;line-height:44px;padding:0 16px;border-radius:10px;background:#0e5b48;color:#fff;font-weight:800;font-size:14px;text-decoration:none">Buy on CTEE — ₩9,900 (instant download) →</a></p>
   </div>
 </section>
 
@@ -671,7 +666,7 @@ footer.foot a{color:var(--ink2, #334155)}
       try { $("#notify").scrollIntoView({ behavior: "smooth", block: "center" }); $("#wlEmail").focus(); } catch (e) {}
     }
   });
-  $("#wlForm").addEventListener("submit", function (ev) {
+  var __wf = $("#wlForm"); if (__wf) __wf.addEventListener("submit", function (ev) {
     var em = $("#wlEmail").value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { ev.preventDefault(); toast("Please enter a valid email address"); return; }
     try { localStorage.setItem("fieldlog_en_wl_v1", em); } catch (e) {}
